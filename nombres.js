@@ -7,10 +7,23 @@
   const mini = mapa("ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ");
   const asia = mapa("卂乃匚ᗪ乇千Ꮆ卄丨ﾌҜㄥ爪几ㄖ卩Ɋ尺丂ㄒㄩᐯ山乂ㄚ乙");
   const griego = mapa("αв¢∂єƒgнιנкℓмησρqяѕтυνωxуz");
+  const circulo = mapa("ⓐⓑⓒⓓⓔⓕⓖⓗⓘⓙⓚⓛⓜⓝⓞⓟⓠⓡⓢⓣⓤⓥⓦⓧⓨⓩ");
+  const arriba = mapa("ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖqʳˢᵗᵘᵛʷˣʸᶻ");
+  const cherokee = mapa("ᎪᏴᏟᎠᎬᎰᏀᎻᏆᏠᏦᏞᎷᏁᎾᏢǪᎡՏͲႮᏙᎳ᙭ᎽᏃ");
+  const curvo = mapa("ąɓƈɖɛʄɠɦɨʝƙɭɱɲơƥʠʀʂƭųʋɯҳყʑ");
+  const barrado = mapa("ȺɃȻĐɆFǤĦƗɈꝀŁMNØⱣꝖɌSŦɄVWXɎƵ");
+  // Letras "matemáticas": no siempre las acepta el juego
+  const mate = (may, min) => t => [...t].map(c =>
+    /[A-Z]/.test(c) ? String.fromCodePoint(may + c.charCodeAt(0) - 65) :
+    /[a-z]/.test(c) ? String.fromCodePoint(min + c.charCodeAt(0) - 97) : c).join("");
+  const negrita = mate(0x1D400, 0x1D41A);
+  const cursiva = mate(0x1D4D0, 0x1D4EA);
+  const gotica = mate(0x1D56C, 0x1D586);
+
   const ancho = t => [...t].map(c => /[!-~]/.test(c) ? String.fromCodePoint(c.charCodeAt(0) + 0xFEE0) : c).join("");
 
   const estilos = [
-    t => t, mini, asia, griego, ancho,
+    t => t, mini, asia, griego, ancho, circulo, arriba, cherokee, curvo, barrado, negrita, cursiva, gotica,
     t => "亗" + mini(t) + "亗",
     t => "꧁" + t + "꧂",
     t => "么" + mini(t) + "ツ",
@@ -18,9 +31,16 @@
     t => "『" + mini(t) + "』",
     t => "☠" + t + "☠",
     t => mini(t) + "々",
-    t => "★彡" + t + "彡★"
+    t => "★彡" + t + "彡★",
+    t => "♛" + mini(t) + "♛",
+    t => "⚡" + t + "⚡",
+    t => "✞" + mini(t) + "✞",
+    t => "【" + t + "】",
+    t => "︻デ" + t,
+    t => mini(t) + "×͜×"
   ];
-  const simbolos = ["亗", "ツ", "么", "乂", "々", "☠", "★", "✞", "♛", "⚡", "『", "』", "꧁", "꧂", "彡", "ℳ"];
+  const simbolos = ["亗", "ツ", "么", "乂", "々", "☠", "★", "✞", "♛", "⚡", "『", "』", "꧁", "꧂", "彡", "ℳ",
+    "〆", "ღ", "ϟ", "ᵛᵢₚ", "⁹⁹⁹", "ᴵᴹ", "ᴮᴼˢˢ", "ˣᵈ", "❖", "✿", "♡", "☯", "⚔", "☆", "✪", "♚", "Ꭷ", "︻", "デ", "═", "๛", "〤", "乛", "×", "•", "「", "」", "【", "】", "\u3164"];
   // Espacio invisible (U+3164): el juego no acepta el espacio normal
   const limpio = t => t.trim().replace(/ /g, "\u3164");
   const largo = t => [...t].length;
@@ -74,11 +94,20 @@
     el("t-fav").hidden = !favoritos.length;
   }
 
-  el("nombre").oninput = () => { previa(limpio(el("nombre").value)); pintar(); };
+  const actualizar = () => { previa(limpio(el("nombre").value)); pintar(); };
+  el("nombre").oninput = actualizar;
+  el("limpiar").onclick = () => { el("nombre").value = ""; actualizar(); };
+  function insertar(simbolo) {
+    const i = el("nombre");
+    const a = i.selectionStart ?? i.value.length, b = i.selectionEnd ?? a;
+    i.value = i.value.slice(0, a) + simbolo + i.value.slice(b);
+    i.setSelectionRange(a + simbolo.length, a + simbolo.length);
+    actualizar();
+  }
   for (const s of simbolos) {
     const b = document.createElement("button");
-    b.textContent = s;
-    b.onclick = () => previa(elegido + s);
+    b.textContent = s === "\u3164" ? "Espacio" : s;
+    b.onclick = () => insertar(s);
     el("chips").append(b);
   }
   el("copiar-nombre").onclick = e => copiar(elegido || "SENSIX", e.target);
