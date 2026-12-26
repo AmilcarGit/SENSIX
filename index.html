@@ -22,6 +22,7 @@ button{margin-top:18px;background:#ffb300;color:#111;font-weight:700;border:0;cu
 h2{font-size:1.1rem;color:#ffb300;margin:24px 0 8px}
 ol{padding-left:20px;font-size:.9rem;line-height:1.5}
 </style>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
 <main>
@@ -51,6 +52,7 @@ ol{padding-left:20px;font-size:.9rem;line-height:1.5}
 <label for="modelo">Modelo del celular (opcional)</label>
 <input id="modelo" maxlength="30" placeholder="Ej: Redmi Note 12">
 
+<div class="cf-turnstile" data-sitekey="0x4AAAAAAHCsvERMpPVrJsPS" data-theme="dark" data-size="flexible" style="margin-top:16px"></div>
 <button id="generar">Generar</button>
 <div id="res" aria-live="polite"></div>
 <button id="copiar">Copiar</button>
@@ -70,12 +72,17 @@ let texto = "";
 
 $("generar").onclick = async () => {
   const boton = $("generar");
+  const token = window.turnstile?.getResponse();
+  if (!token) {
+    $("res").textContent = "Completa la verificación de arriba y vuelve a tocar Generar.";
+    return;
+  }
   boton.disabled = true;
   boton.textContent = "Generando...";
   $("res").textContent = "";
   $("copiar").style.display = "none";
   try {
-    const r = await fetch("/api/generar?" + new URLSearchParams({gama: $("gama").value, estilo: $("estilo").value, objetivo: $("objetivo").value}));
+    const r = await fetch("/api/generar?" + new URLSearchParams({gama: $("gama").value, estilo: $("estilo").value, objetivo: $("objetivo").value}), {headers: {"x-turnstile-token": token}});
     if (!r.ok) throw new Error();
     const datos = await r.json();
     texto = "SENSIX - " + ($("modelo").value.trim() || "Free Fire");
@@ -89,6 +96,7 @@ $("generar").onclick = async () => {
   } catch {
     $("res").textContent = "No se pudo generar. Intenta de nuevo.";
   }
+  window.turnstile.reset();
   boton.disabled = false;
   boton.textContent = "Generar";
 };

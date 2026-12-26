@@ -3,10 +3,27 @@ const BASE = { "General": 165, "Punto rojo": 155, "Mira 2x": 145, "Mira 4x": 135
 const GAMA = { baja: 12, media: 0, alta: -12 };
 const ESTILO = { rusher: 15, equilibrado: 0, sniper: -20 };
 
-module.exports = (req, res) => {
+async function esHumano(token) {
+  const secret = process.env.TURNSTILE_SECRET;
+  if (!secret || !token) return false;
+  try {
+    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      body: new URLSearchParams({ secret, response: token })
+    });
+    return (await r.json()).success === true;
+  } catch {
+    return false;
+  }
+}
+
+module.exports = async (req, res) => {
   const { gama, estilo, objetivo = "normal" } = req.query;
   if (!Object.hasOwn(GAMA, gama) || !Object.hasOwn(ESTILO, estilo) || !["mira", "normal"].includes(objetivo)) {
     return res.status(400).json({ error: "Parámetros no válidos" });
+  }
+  if (!(await esHumano(req.headers["x-turnstile-token"]))) {
+    return res.status(403).json({ error: "Verificación fallida" });
   }
   const datos = {};
   for (const [nombre, valor] of Object.entries(BASE)) {
