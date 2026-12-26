@@ -6,28 +6,43 @@
 <title>SENSIX - Generador de sensibilidad</title>
 <style>
 *{box-sizing:border-box;margin:0}
-body{font-family:system-ui,sans-serif;background:#0d0f14;color:#f2f2f2;padding:20px 16px}
+:root{--a:#ff7a18;--b:#ffd200;--borde:#2a2f45}
+body{font-family:system-ui,sans-serif;color:#f4f5fa;padding:24px 14px;min-height:100vh;background:#080a12 radial-gradient(circle at 50% -10%,#3b1d0a 0,#080a12 55%) no-repeat}
 main{max-width:420px;margin:auto}
-h1{font-size:1.5rem;color:#ffb300;margin-bottom:4px}
-p{color:#9aa0aa;font-size:.9rem}
-label{display:block;margin:14px 0 4px;font-weight:600}
-select,input,button{width:100%;padding:12px;border-radius:10px;border:1px solid #2b303b;background:#171a22;color:inherit;font-size:1rem}
-button{margin-top:18px;background:#ffb300;color:#111;font-weight:700;border:0;cursor:pointer}
-#res{margin-top:18px}
-.fila{margin-bottom:10px}
-.fila div{display:flex;justify-content:space-between;font-size:.95rem}
-.barra{height:8px;background:#242835;border-radius:8px;margin-top:4px}
-.barra i{display:block;height:100%;background:#ffb300;border-radius:8px}
+header{text-align:center;margin-bottom:18px}
+header svg{width:64px;height:64px;filter:drop-shadow(0 0 10px var(--a))}
+h1{font-size:2.6rem;font-weight:900;font-style:italic;letter-spacing:4px;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+p{color:#a4a9bd;font-size:.9rem}
+.panel{background:#11141f;border:1px solid var(--borde);border-radius:18px;padding:4px 16px 18px;box-shadow:0 10px 30px #0008}
+label{display:block;margin:14px 0 6px;font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:1px;color:#ffb347}
+select,input,button{width:100%;padding:13px;border-radius:12px;border:1px solid var(--borde);background:#0b0d16;color:inherit;font-size:1rem}
+select:focus,input:focus,button:focus-visible{outline:2px solid var(--a)}
+button{margin-top:16px;background:linear-gradient(90deg,var(--a),var(--b));color:#14100a;font-weight:900;text-transform:uppercase;letter-spacing:2px;border:0;cursor:pointer;box-shadow:0 0 18px #ff7a1866}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.6}
+#res{margin-top:16px}
+.fila{background:#11141f;border:1px solid var(--borde);border-left:4px solid var(--a);border-radius:12px;padding:10px 14px;margin-bottom:8px;animation:entra .3s ease both}
+.fila div:first-child{display:flex;justify-content:space-between;align-items:center}
+.fila b{font-size:1.35rem;color:var(--b)}
+.barra{height:6px;background:#252a3d;border-radius:8px;margin-top:6px;overflow:hidden}
+.barra i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--b))}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.fila{animation:none}}
 #copiar{display:none}
-h2{font-size:1.1rem;color:#ffb300;margin:24px 0 8px}
-ol{padding-left:20px;font-size:.9rem;line-height:1.5}
+h2{font-size:1rem;text-transform:uppercase;color:var(--b);margin:26px 0 10px}
+ol{padding-left:20px;font-size:.9rem;line-height:1.6;color:#d5d8e5}
+footer{text-align:center;margin-top:22px}
 </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
 <main>
+<header>
+<svg viewBox="0 0 64 64" fill="none" stroke="#ff9a1f" stroke-width="4" aria-hidden="true"><circle cx="32" cy="32" r="21"/><path d="M32 3v17M32 44v17M3 32h17M44 32h17"/><circle cx="32" cy="32" r="3" fill="#ffd200"/></svg>
 <h1>SENSIX</h1>
 <p>Para Free Fire. Valores de partida: pruébalos en entrenamiento y ajústalos a tu gusto.</p>
+</header>
+<section class="panel">
 
 <label for="gama">Tu celular</label>
 <select id="gama">
@@ -54,6 +69,7 @@ ol{padding-left:20px;font-size:.9rem;line-height:1.5}
 
 <div class="cf-turnstile" data-sitekey="0x4AAAAAAHCsvERMpPVrJsPS" data-theme="dark" data-size="flexible" style="margin-top:16px"></div>
 <button id="generar">Generar</button>
+</section>
 <div id="res" aria-live="polite"></div>
 <button id="copiar">Copiar</button>
 <h2>Cómo levantar la mira</h2>
@@ -64,7 +80,7 @@ ol{padding-left:20px;font-size:.9rem;line-height:1.5}
   <li>Practica 10 minutos en la sala de entrenamiento antes de jugar y no cambies la sensibilidad a cada rato.</li>
 </ol>
 
-<p style="margin-top:16px">© 2026 AmilcarGit. Todos los derechos reservados.<br>Página no oficial, sin relación con Garena.</p>
+<footer><p>© 2026 AmilcarGit. Todos los derechos reservados.<br>Página no oficial, sin relación con Garena.</p></footer>
 </main>
 <script>
 const $ = id => document.getElementById(id);
