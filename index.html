@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SENSIX - Generador de sensibilidad</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,sans-serif;background:#0d0f14;color:#f2f2f2;padding:20px 16px}
+main{max-width:420px;margin:auto}
+h1{font-size:1.5rem;color:#ffb300;margin-bottom:4px}
+p{color:#9aa0aa;font-size:.9rem}
+label{display:block;margin:14px 0 4px;font-weight:600}
+select,input,button{width:100%;padding:12px;border-radius:10px;border:1px solid #2b303b;background:#171a22;color:inherit;font-size:1rem}
+button{margin-top:18px;background:#ffb300;color:#111;font-weight:700;border:0;cursor:pointer}
+#res{margin-top:18px}
+.fila{margin-bottom:10px}
+.fila div{display:flex;justify-content:space-between;font-size:.95rem}
+.barra{height:8px;background:#242835;border-radius:8px;margin-top:4px}
+.barra i{display:block;height:100%;background:#ffb300;border-radius:8px}
+#copiar{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>SENSIX</h1>
+<p>Para Free Fire. Valores de partida: pruébalos en entrenamiento y ajústalos a tu gusto.</p>
+
+<label for="gama">Tu celular</label>
+<select id="gama">
+  <option value="baja">Gama baja</option>
+  <option value="media" selected>Gama media</option>
+  <option value="alta">Gama alta</option>
+</select>
+
+<label for="estilo">Tu estilo</label>
+<select id="estilo">
+  <option value="rusher">Rusher (rápido)</option>
+  <option value="equilibrado" selected>Equilibrado</option>
+  <option value="sniper">Francotirador (preciso)</option>
+</select>
+
+<label for="modelo">Modelo del celular (opcional)</label>
+<input id="modelo" maxlength="30" placeholder="Ej: Redmi Note 12">
+
+<button id="generar">Generar</button>
+<div id="res" aria-live="polite"></div>
+<button id="copiar">Copiar</button>
+<p style="margin-top:16px">© 2026 AmilcarGit. Todos los derechos reservados.<br>Página no oficial, sin relación con Garena.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let texto = "";
+
+$("generar").onclick = async () => {
+  const boton = $("generar");
+  boton.disabled = true;
+  boton.textContent = "Generando...";
+  $("res").textContent = "";
+  $("copiar").style.display = "none";
+  try {
+    const r = await fetch("/api/generar?" + new URLSearchParams({gama: $("gama").value, estilo: $("estilo").value}));
+    if (!r.ok) throw new Error();
+    const datos = await r.json();
+    texto = "SENSIX - " + ($("modelo").value.trim() || "Free Fire");
+    for (const [nombre, valor] of Object.entries(datos)) {
+      texto += "\n" + nombre + ": " + valor;
+      $("res").insertAdjacentHTML("beforeend",
+        `<div class="fila"><div><span>${nombre}</span><b>${valor}</b></div><div class="barra"><i style="width:${valor/2}%"></i></div></div>`);
+    }
+    $("copiar").style.display = "block";
+    $("copiar").textContent = "Copiar";
+  } catch {
+    $("res").textContent = "No se pudo generar. Intenta de nuevo.";
+  }
+  boton.disabled = false;
+  boton.textContent = "Generar";
+};
+
+$("copiar").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(texto);
+    $("copiar").textContent = "¡Copiado!";
+  } catch {
+    $("copiar").textContent = "No se pudo copiar";
+  }
+};
+</script>
+</body>
+</html>
