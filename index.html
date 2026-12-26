@@ -29,6 +29,10 @@ button:disabled{opacity:.6}
 @keyframes entra{from{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){.fila{animation:none}}
 #copiar{display:none}
+.ajuste{display:flex;align-items:center;gap:8px}
+.ajuste b{min-width:3ch;text-align:center}
+.fila .ajuste button{width:34px;margin:0;padding:4px;box-shadow:none;letter-spacing:0}
+.ajuste{justify-content:flex-end!important}
 h2{font-size:1rem;text-transform:uppercase;color:var(--b);margin:26px 0 10px}
 ol{padding-left:20px;font-size:.9rem;line-height:1.6;color:#d5d8e5}
 footer{text-align:center;margin-top:22px}
@@ -118,7 +122,25 @@ footer{text-align:center;margin-top:22px}
 </main>
 <script>
 const $ = id => document.getElementById(id);
-let texto = "";
+let valores = {}, clave = "";
+
+function mostrar() {
+  $("res").textContent = "";
+  for (const [nombre, valor] of Object.entries(valores)) {
+    const boton = nombre.startsWith("Botón");
+    const max = boton ? 100 : 200;
+    $("res").insertAdjacentHTML("beforeend",
+      `<div class="fila"><div><span>${nombre}</span><span class="ajuste"><button type="button" aria-label="Bajar ${nombre}">−</button><b>${valor}</b><button type="button" aria-label="Subir ${nombre}">+</button></span></div><div class="barra"><i style="width:${valor/max*100}%"></i></div></div>`);
+    const botones = $("res").lastElementChild.querySelectorAll("button");
+    botones.forEach((b, i) => b.onclick = () => {
+      const paso = i ? 5 : -5;
+      valores[nombre] = Math.max(0, Math.min(max, valores[nombre] + paso));
+      try { localStorage.setItem(clave, JSON.stringify(valores)); } catch {}
+      mostrar();
+    });
+  }
+  $("res").insertAdjacentHTML("beforeend", "<p>¿La mira se pasa de la cabeza? Toca −. ¿No llega? Toca +. Tus ajustes quedan guardados en este celular.</p>");
+}
 
 // Verificación invisible contra bots
 async function resolver() {
@@ -142,12 +164,11 @@ $("generar").onclick = async () => {
     const r = await fetch("/api/generar?" + new URLSearchParams({gama: $("gama").value, estilo: $("estilo").value, objetivo: $("objetivo").value}), {headers: prueba});
     if (!r.ok) throw new Error();
     const datos = await r.json();
-    texto = "SENSIX - " + ($("modelo").value.trim() || "Free Fire");
-    for (const [nombre, valor] of Object.entries(datos)) {
-      texto += "\n" + nombre + ": " + valor;
-      $("res").insertAdjacentHTML("beforeend",
-        `<div class="fila"><div><span>${nombre}</span><b>${valor}</b></div><div class="barra"><i style="width:${valor/2}%"></i></div></div>`);
-    }
+    clave = "sensix-v2-" + [$("gama").value, $("estilo").value, $("objetivo").value].join("-");
+    let guardado = {};
+    try { guardado = JSON.parse(localStorage.getItem(clave)) || {}; } catch {}
+    valores = {...datos, ...guardado};
+    mostrar();
     $("copiar").style.display = "block";
     $("copiar").textContent = "Copiar";
   } catch {
@@ -159,6 +180,8 @@ $("generar").onclick = async () => {
 
 $("copiar").onclick = async () => {
   try {
+    const texto = "SENSIX - " + ($("modelo").value.trim() || "Free Fire") + "\n" +
+      Object.entries(valores).map(([n, v]) => n + ": " + v).join("\n");
     await navigator.clipboard.writeText(texto);
     $("copiar").textContent = "¡Copiado!";
   } catch {
