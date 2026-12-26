@@ -32,6 +32,19 @@ button:disabled{opacity:.6}
 h2{font-size:1rem;text-transform:uppercase;color:var(--b);margin:26px 0 10px}
 ol{padding-left:20px;font-size:.9rem;line-height:1.6;color:#d5d8e5}
 footer{text-align:center;margin-top:22px}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{margin:0;background:#11141f;color:#a4a9bd;border:1px solid var(--borde);box-shadow:none;letter-spacing:1px}
+.tabs button[aria-selected=true]{background:linear-gradient(90deg,var(--a),var(--b));color:#14100a}
+.previa{margin-top:16px;text-align:center;padding:18px;border-radius:14px;border:1px solid var(--a);background:#0b0d16;box-shadow:0 0 18px #ff7a1844 inset}
+.previa strong{display:block;font-size:1.6rem;color:var(--b);min-height:2rem;overflow-wrap:anywhere}
+.nick{display:flex;gap:8px;align-items:center;background:#11141f;border:1px solid var(--borde);border-radius:12px;padding:8px 8px 8px 14px;margin-bottom:8px}
+.nick span{flex:1;font-size:1.15rem;overflow-wrap:anywhere;cursor:pointer}
+.nick small{color:#a4a9bd}
+.nick small.mal{color:#ff6b6b}
+.nick button{width:auto;margin:0;padding:8px 12px;box-shadow:none;letter-spacing:0;font-size:.85rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{width:auto;margin:0;padding:8px 12px;background:#0b0d16;color:#f4f5fa;border:1px solid var(--borde);box-shadow:none;letter-spacing:0;text-transform:none}
 </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
@@ -40,8 +53,13 @@ footer{text-align:center;margin-top:22px}
 <header>
 <svg viewBox="0 0 64 64" fill="none" stroke="#ff9a1f" stroke-width="4" aria-hidden="true"><circle cx="32" cy="32" r="21"/><path d="M32 3v17M32 44v17M3 32h17M44 32h17"/><circle cx="32" cy="32" r="3" fill="#ffd200"/></svg>
 <h1>SENSIX</h1>
-<p>Para Free Fire. Valores de partida: pruébalos en entrenamiento y ajústalos a tu gusto.</p>
+<p>Sensibilidad y nombres para Free Fire. Pruébalos y ajústalos a tu gusto.</p>
 </header>
+<nav class="tabs" role="tablist">
+  <button role="tab" id="tab-sensi" aria-selected="true">Sensibilidad</button>
+  <button role="tab" id="tab-nombres" aria-selected="false">Nombres</button>
+</nav>
+<div id="v-sensi">
 <section class="panel">
 
 <label for="gama">Tu celular</label>
@@ -80,6 +98,23 @@ footer{text-align:center;margin-top:22px}
   <li>Practica 10 minutos en la sala de entrenamiento antes de jugar y no cambies la sensibilidad a cada rato.</li>
 </ol>
 
+</div>
+<div id="v-nombres" hidden>
+<section class="panel">
+  <label for="nombre">Tu nombre o apodo</label>
+  <input id="nombre" maxlength="12" placeholder="Ej: Amilcar" autocomplete="off">
+  <label>Símbolos (toca para agregar)</label>
+  <div class="chips" id="chips"></div>
+  <div class="previa"><strong id="previa">SENSIX</strong><small id="cuenta"></small></div>
+  <button id="copiar-nombre">Copiar nombre</button>
+  <button id="sorpresa">Sorpréndeme</button>
+</section>
+<h2 id="t-fav" hidden>Favoritos</h2>
+<div id="favoritos"></div>
+<h2>Estilos</h2>
+<div id="estilos"></div>
+<p>El juego permite hasta 12 caracteres. Algunos símbolos pueden salir como cuadros según el celular: revisa la vista previa del juego antes de confirmar el cambio.</p>
+</div>
 <footer><p>© 2026 AmilcarGit. Todos los derechos reservados.<br>Página no oficial, sin relación con Garena.</p></footer>
 </main>
 <script>
@@ -126,5 +161,6 @@ $("copiar").onclick = async () => {
   }
 };
 </script>
+<script src="nombres.js"></script>
 </body>
 </html>
