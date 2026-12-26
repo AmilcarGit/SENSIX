@@ -19,6 +19,8 @@ button{margin-top:18px;background:#ffb300;color:#111;font-weight:700;border:0;cu
 .barra{height:8px;background:#242835;border-radius:8px;margin-top:4px}
 .barra i{display:block;height:100%;background:#ffb300;border-radius:8px}
 #copiar{display:none}
+h2{font-size:1.1rem;color:#ffb300;margin:24px 0 8px}
+ol{padding-left:20px;font-size:.9rem;line-height:1.5}
 </style>
 </head>
 <body>
@@ -40,12 +42,26 @@ button{margin-top:18px;background:#ffb300;color:#111;font-weight:700;border:0;cu
   <option value="sniper">Francotirador (preciso)</option>
 </select>
 
+<label for="objetivo">¿Qué quieres mejorar?</label>
+<select id="objetivo">
+  <option value="mira" selected>Levantar la mira (tiros a la cabeza)</option>
+  <option value="normal">Uso general</option>
+</select>
+
 <label for="modelo">Modelo del celular (opcional)</label>
 <input id="modelo" maxlength="30" placeholder="Ej: Redmi Note 12">
 
 <button id="generar">Generar</button>
 <div id="res" aria-live="polite"></div>
 <button id="copiar">Copiar</button>
+<h2>Cómo levantar la mira</h2>
+<ol>
+  <li>Toca el botón de disparo y arrastra hacia arriba, hacia la cabeza.</li>
+  <li>De cerca usa un arrastre corto y rápido; de lejos, uno más suave.</li>
+  <li>Si la mira se pasa de la cabeza, baja 5 puntos en General y Punto rojo. Si no llega, súbelos 5.</li>
+  <li>Practica 10 minutos en la sala de entrenamiento antes de jugar y no cambies la sensibilidad a cada rato.</li>
+</ol>
+
 <p style="margin-top:16px">© 2026 AmilcarGit. Todos los derechos reservados.<br>Página no oficial, sin relación con Garena.</p>
 </main>
 <script>
@@ -59,7 +75,7 @@ $("generar").onclick = async () => {
   $("res").textContent = "";
   $("copiar").style.display = "none";
   try {
-    const r = await fetch("/api/generar?" + new URLSearchParams({gama: $("gama").value, estilo: $("estilo").value}));
+    const r = await fetch("/api/generar?" + new URLSearchParams({gama: $("gama").value, estilo: $("estilo").value, objetivo: $("objetivo").value}));
     if (!r.ok) throw new Error();
     const datos = await r.json();
     texto = "SENSIX - " + ($("modelo").value.trim() || "Free Fire");
